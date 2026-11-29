@@ -146,6 +146,21 @@ sysrc rc_parallel="YES"
 sysrc syslogd_enable="YES"
 sysrc cron_enable="YES"
 
+# powerpc64 with OpenSSL 1.1 (the 13.x releases): run sshd with the POWER
+# vector code paths of libcrypto switched off. OpenSSH 9.9 on 13.5
+# unshields and re-serializes every host key in the listening sshd for
+# each new connection, and under QEMU that listener dies after a few
+# dozen to a few hundred connections ("fatal: pack_hostkeys: serialize
+# hostkey private: string is too large"); every later ssh/scp then gets
+# "Connection reset" (vmactions/freebsd-vm's scp 13.5 powerpc64 leg).
+# Measured on 13.5 powerpc64 (QEMU 10.2.1 TCG, POWER9 model): by default
+# the listener died at connection 27, 12 and 260 in three boots; with
+# OPENSSL_ppccap=0 it served 300 without dying. 14.x and later link
+# OpenSSL 3 and never showed it.
+if [ "$(uname -p)" = "powerpc64" ] && ssh -V 2>&1 | grep -q 'OpenSSL 1\.1\.'; then
+  sysrc sshd_env="OPENSSL_ppccap=0"
+fi
+
 
 
 
