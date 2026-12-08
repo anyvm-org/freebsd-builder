@@ -64,8 +64,13 @@ else:
         f.write("  - ssh-keygen -t rsa -f /root/.ssh/id_rsa -q -N \"\"\n")
         f.write("  - echo '%s' >> /root/.ssh/authorized_keys\n" % _pub)
         f.write("  - chmod 600 /root/.ssh/authorized_keys\n")
+        # UseDNS no: FreeBSD's sshd defaults to yes and reverse-resolves the
+        # client before its banner; slirp forwards that PTR query for the
+        # gateway to the host resolver, which on WSL's DNS tunneling takes
+        # 5-10 s -- past anyvm's 5 s boot probe (see host_installOpts.py).
         f.write("  - printf 'PermitRootLogin yes\\nPermitEmptyPasswords yes\\n"
-                "PasswordAuthentication yes\\nAcceptEnv *\\nStrictModes no\\n'"
+                "PasswordAuthentication yes\\nAcceptEnv *\\nStrictModes no\\n"
+                "UseDNS no\\n'"
                 " >> /etc/ssh/sshd_config\n")
         f.write("  - sysrc sshd_enable=YES\n")
         # Same sendmail shutdown as enablessh.txt -- keeps the cloudinit

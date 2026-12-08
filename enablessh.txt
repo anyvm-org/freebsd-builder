@@ -29,6 +29,8 @@ echo 'PasswordAuthentication yes'  >> /etc/ssh/sshd_config
 
 echo 'AcceptEnv   *'  >> /etc/ssh/sshd_config
 
+echo 'UseDNS no'  >> /etc/ssh/sshd_config
+
 rm -f ~/.ssh/id_rsa
 
 ssh-keygen -t rsa -f ~/.ssh/id_rsa -q -N ''
