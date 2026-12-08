@@ -1442,11 +1442,14 @@ def build_qemu_args(media_kind=None, media_path=None):
         # bare-metal and won't boot a stock distro install ISO.
         #
         # Wired-up guests on this machine:
-        #  * FreeBSD/powerpc64 -- BIG-ENDIAN (ELFv1). Its little-endian
-        #    port (powerpc64le, ELFv2) is NOT buildable: that kernel takes
-        #    an early Program Exception under QEMU TCG (illegal instruction
-        #    at the VSX-unavailable vector) on every -cpu power8/9/10/max
-        #    with QEMU 8.2.2 -- it would only boot on real POWER + KVM.
+        #  * FreeBSD/powerpc64 -- BIG-ENDIAN (ELFv1).
+        #  * FreeBSD/powerpc64le (VM_ARCH=ppc64le) -- LITTLE-ENDIAN (ELFv2),
+        #    14.5 and 15.1 only. SLOF before qemu-slof-20260627 (bundled
+        #    from QEMU 11.1.0) loops one program header too far and
+        #    byte-swaps the first 32 bytes of the LE loader's text, which
+        #    then dies with a Program Exception. The loader is padded
+        #    against it from 14.5 and 15.1 on (freebsd-src 424089a0fc);
+        #    earlier releases and 15.0 do not boot on the runner's QEMU.
         #  * Ubuntu ppc64el (VM_ARCH=ppc64le) -- the Linux pseries kernel
         #    has no such problem; the cloud image boots via SLOF -> grub
         #    (PReP partition) -> kernel with console on the spapr-vty

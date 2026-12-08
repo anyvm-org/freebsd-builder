@@ -449,7 +449,7 @@
       "sync": "rsync,scp,sshfs,nfs,tar",
       "shutdown": "/sbin/shutdown -p now",
       "desktop": true,
-      "build": true
+      "build": false
     },
     {
       "tag": "15.0-xfce",
@@ -548,7 +548,7 @@
       "sync": "rsync,scp,sshfs,nfs,tar",
       "shutdown": "/sbin/shutdown -p now",
       "desktop": true,
-      "build": true
+      "build": false
     },
     {
       "tag": "15.1-xfce",
