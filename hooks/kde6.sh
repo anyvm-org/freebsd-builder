@@ -18,9 +18,37 @@ if [ "$ARCH" != "amd64" ]; then
     echo "driver for QEMU virtio-gpu (no /dev/dri, scfb mmap broken)."
     exit 1
 fi
+
 echo "--- 1. Installing KDE Plasma 6 ---"
 pkg update
-pkg install -y xorg plasma6-plasma sddm
+
+# An upstream ports rebuild can temporarily omit the Plasma X11 packages.
+# Refresh the same signed catalogue during a short publication delay.
+for DELAY in 0 15 30 60; do
+    if [ "$DELAY" -gt 0 ]; then
+        echo "KDE Plasma X11 packages missing from FreeBSD-ports; checking again in ${DELAY}s."
+        sleep "$DELAY"
+        pkg update -r FreeBSD-ports
+    fi
+    # Query pkg too so an available catalogue returns a row without Plasma.
+    PACKAGES=$(pkg rquery -U -r FreeBSD-ports \
+        -e '%n = "pkg" || %n = "plasma6-plasma" || %n = "plasma6-kwin-x11"' %n)
+    if printf '%s\n' "$PACKAGES" | grep -qx plasma6-plasma &&
+       printf '%s\n' "$PACKAGES" | grep -qx plasma6-kwin-x11; then
+        break
+    fi
+    if [ "$DELAY" -eq 60 ]; then
+        echo "ERROR: FreeBSD-ports lacks plasma6-plasma or plasma6-kwin-x11; rebuild after the quarterly packages are published." >&2
+        exit 1
+    fi
+done
+
+pkg install -Uy xorg plasma6-plasma plasma6-kwin-x11 sddm
+if [ ! -x /usr/local/bin/startplasma-x11 ] ||
+   ! grep -Eq '^Exec=/usr/local/bin/startplasma-x11([[:space:]]|$)' /usr/local/share/xsessions/plasmax11.desktop; then
+    echo "ERROR: Plasma's X11 session (plasmax11.desktop) was not installed." >&2
+    exit 1
+fi
 echo "--- 2. Configuring Xorg Driver ---"
 mkdir -p /usr/local/etc/X11/xorg.conf.d
 printf 'Section "Device"

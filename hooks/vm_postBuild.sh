@@ -193,15 +193,13 @@ chmod +x /etc/rc.local
 # desktop packages match the upgraded base ABI (fixes the gnome-shell glib
 # 2.84-vs-2.86 mismatch noted below).
 #
-# EXCEPTION: kde6 stays on quarterly. FreeBSD currently ships the Plasma 6
-# metaports (plasma6-plasma / plasma6-plasma-desktop / plasma6-plasma-workspace)
-# only in /quarterly -- the /latest build for FreeBSD:15:amd64 was pulled, so
-# `pkg install plasma6-plasma` fails there with "No packages available". Keeping
-# kde6 all-quarterly (base + plasma both quarterly) is ABI-consistent and has
-# the packages. VM_RELEASE arrives via the hook's ssh SendEnv.
+# KDE needs the native X11 Plasma session for the scfb driver. Keep it on
+# quarterly because Plasma 6.8 in latest dropped the X11 session. The KDE
+# install hook checks that quarterly has published the required packages.
+# VM_RELEASE arrives via the hook's ssh SendEnv.
 case "$VM_RELEASE" in
   *kde6*)
-    echo "kde6: keeping pkg repo on quarterly (Plasma 6 metaports absent from /latest)"
+    echo "kde6: keeping pkg repo on quarterly for the Plasma X11 session"
     ;;
   *)
     sed -i '' 's#/quarterly#/latest#g' /etc/pkg/FreeBSD.conf
@@ -229,8 +227,8 @@ case "$VM_RELEASE" in
     fi
     ;;
 esac
-# After switching the repo from quarterly to latest, bring all already-installed
-# packages up to the latest branch so their ABI matches anything we install
+# After selecting a ports repo, bring all already-installed packages up to
+# that branch so their ABI matches anything we install
 # afterwards. Otherwise a stale base library (e.g. glib 2.84) can collide with
 # a freshly installed consumer (e.g. gtk4 built against glib 2.86), giving
 # undefined-symbol errors at runtime -- which is what crashed gnome-shell into
