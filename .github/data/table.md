@@ -1,24 +1,24 @@
 
 
-| Release | x86_64 | aarch64(arm64) | riscv64 | powerpc64 |
-|---------|---------|---------|---------|---------|
-| 15.1 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) |
-| 15.1-zfs | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | —[^ppc-zfs] |
-| 15.0 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) |
-| 15.0-zfs | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | —[^ppc-zfs] |
-| 14.5 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) |
-| 14.4 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) |
-| 14.3 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) |
-| 14.2 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) |
-| 14.1 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) |
-| 14.0 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) |
-| 13.5 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) |
-| 13.4 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | —[^rv-stub] | ✅ (nfs,scp,tar) |
-| 13.3 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) |
-| 13.2 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) |
-| 12.4 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | —[^rv-none] | —[^ppc-panic] |
-| 11.4 | ✅ (rsync,scp,sshfs,nfs,tar) | — | — | — |
-| 10.4 | ✅ (rsync,scp,sshfs,nfs,tar) | — | — | — |
+| Release | x86_64 | aarch64(arm64) | riscv64 | powerpc64 | ppc64le |
+|---------|---------|---------|---------|---------|---------|
+| 15.1 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) |
+| 15.1-zfs | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | —[^ppc-zfs] | —[^ppc-zfs] |
+| 15.0 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | —[^ppc64le-slof] |
+| 15.0-zfs | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | —[^ppc-zfs] | —[^ppc-zfs] |
+| 14.5 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) |
+| 14.4 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) | —[^ppc64le-slof] |
+| 14.3 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) | —[^ppc64le-slof] |
+| 14.2 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) | —[^ppc64le-slof] |
+| 14.1 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) | —[^ppc64le-slof] |
+| 14.0 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) | —[^ppc64le-slof] |
+| 13.5 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) | —[^ppc64le-slof] |
+| 13.4 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | —[^rv-stub] | ✅ (nfs,scp,tar) | —[^ppc64le-slof] |
+| 13.3 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) | —[^ppc64le-slof] |
+| 13.2 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | ✅ (nfs,scp,tar) | —[^ppc64le-slof] |
+| 12.4 | ✅ (rsync,scp,sshfs,nfs,tar) | ✅ (nfs,scp,tar) | —[^rv-none] | —[^ppc-panic] | —[^ppc64le-none] |
+| 11.4 | ✅ (rsync,scp,sshfs,nfs,tar) | — | — | — | — |
+| 10.4 | ✅ (rsync,scp,sshfs,nfs,tar) | — | — | — | — |
 
 <!-- arch-label: aarch64 = aarch64(arm64) -->
 <!-- absent: 13.4-riscv64 rv-stub -->
@@ -26,6 +26,19 @@
 <!-- absent: 12.4-powerpc64 ppc-panic -->
 <!-- absent: 15.0-zfs-powerpc64 ppc-zfs -->
 <!-- absent: 15.1-zfs-powerpc64 ppc-zfs -->
+<!-- absent: 12.4-ppc64le ppc64le-none -->
+<!-- absent: 13.2-ppc64le ppc64le-slof -->
+<!-- absent: 13.3-ppc64le ppc64le-slof -->
+<!-- absent: 13.4-ppc64le ppc64le-slof -->
+<!-- absent: 13.5-ppc64le ppc64le-slof -->
+<!-- absent: 14.0-ppc64le ppc64le-slof -->
+<!-- absent: 14.1-ppc64le ppc64le-slof -->
+<!-- absent: 14.2-ppc64le ppc64le-slof -->
+<!-- absent: 14.3-ppc64le ppc64le-slof -->
+<!-- absent: 14.4-ppc64le ppc64le-slof -->
+<!-- absent: 15.0-ppc64le ppc64le-slof -->
+<!-- absent: 15.0-zfs-ppc64le ppc-zfs -->
+<!-- absent: 15.1-zfs-ppc64le ppc-zfs -->
 <!-- desktop-header: FreeBSD desktop images (x86_64): -->
 
 <!-- shelved: 16.0 -->
@@ -33,7 +46,9 @@
 [^rv-none]: riscv64 first became a FreeBSD release architecture in 13.0, so there is no 12.4 riscv64 image to build.
 [^rv-stub]: The upstream 13.4 riscv64 `qcow2.xz` on the FreeBSD archive mirror is a broken 32-byte stub rather than a real disk image, so this target cannot be built.
 [^ppc-panic]: FreeBSD 12.x powerpc64 panics in early boot under QEMU pseries -- its PAPR hash-MMU backend hard-requires 16 MiB large pages, which QEMU advertises only when guest RAM is backed by host huge pages. Reworked in FreeBSD 13.0, so 13.2+ powerpc64 build fine; 12.4 (EOL) is dropped.
-[^ppc-zfs]: FreeBSD publishes no powerpc64 VM image, and the powerpc64 images here are installed from the ISO with bsdinstall's default UFS layout, so there is no ZFS-root powerpc64 image.
+[^ppc-zfs]: FreeBSD publishes no powerpc64 or powerpc64le VM image, and the powerpc64 and ppc64le images here are installed from the ISO with bsdinstall's default UFS layout, so there is no ZFS-root image for either.
+[^ppc64le-none]: powerpc64le first became a FreeBSD release architecture in 13.0, so there is no 12.4 ppc64le image to build.
+[^ppc64le-slof]: SLOF before qemu-slof-20260627 (the version QEMU 11.1.0 bundles) byte-swaps the 32 bytes after the last program header of the FreeBSD powerpc64le loader. The loader is padded against it from 14.5 and 15.1 on (freebsd-src 424089a0fc), so earlier powerpc64le releases do not boot.
 
 > **Note:** Every image in the table above has a UFS root, 15.x included
 > (built from upstream's `-ufs` VM images), except the `-zfs` releases
@@ -72,7 +87,7 @@ repo's GitHub Actions. Most releases start from the official FreeBSD
 VM images (`.qcow2.xz`) published by the FreeBSD project; the builder
 boots the image in QEMU, enables ssh, pre-installs the packages listed
 in the conf, and exports the disk as a compressed qcow2 image.
-Architectures with no official VM image (powerpc64) are instead
+Architectures with no official VM image (powerpc64 and ppc64le) are instead
 installed unattended from the official FreeBSD release installer ISOs.
 
 Upstream media (see https://www.freebsd.org/where/):

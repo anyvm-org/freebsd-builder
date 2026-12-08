@@ -389,6 +389,15 @@
       "build": true
     },
     {
+      "tag": "14.5-ppc64le",
+      "release": "14.5",
+      "arch": "ppc64le",
+      "sync": "nfs,scp,tar",
+      "shutdown": "/sbin/shutdown -p now",
+      "desktop": false,
+      "build": true
+    },
+    {
       "tag": "15.0",
       "release": "15.0",
       "arch": "x86_64",
@@ -509,6 +518,15 @@
       "tag": "15.1-powerpc64",
       "release": "15.1",
       "arch": "powerpc64",
+      "sync": "nfs,scp,tar",
+      "shutdown": "/sbin/shutdown -p now",
+      "desktop": false,
+      "build": true
+    },
+    {
+      "tag": "15.1-ppc64le",
+      "release": "15.1",
+      "arch": "ppc64le",
       "sync": "nfs,scp,tar",
       "shutdown": "/sbin/shutdown -p now",
       "desktop": false,
