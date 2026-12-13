@@ -449,7 +449,7 @@
       "sync": "rsync,scp,sshfs,nfs,tar",
       "shutdown": "/sbin/shutdown -p now",
       "desktop": true,
-      "build": false
+      "build": true
     },
     {
       "tag": "15.0-xfce",
@@ -548,7 +548,7 @@
       "sync": "rsync,scp,sshfs,nfs,tar",
       "shutdown": "/sbin/shutdown -p now",
       "desktop": true,
-      "build": false
+      "build": true
     },
     {
       "tag": "15.1-xfce",
@@ -634,6 +634,15 @@
     {
       "tag": "15.2-gnome",
       "release": "15.2-gnome",
+      "arch": "x86_64",
+      "sync": "rsync,scp,sshfs,nfs,tar",
+      "shutdown": "/sbin/shutdown -p now",
+      "desktop": true,
+      "build": true
+    },
+    {
+      "tag": "15.2-kde6",
+      "release": "15.2-kde6",
       "arch": "x86_64",
       "sync": "rsync,scp,sshfs,nfs,tar",
       "shutdown": "/sbin/shutdown -p now",
