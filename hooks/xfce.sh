@@ -24,6 +24,9 @@ fi
 echo "--- 1. Updating pkg and installing packages ---"
 pkg update
 pkg install -y xorg xfce slim
+# The X server runs xkbcomp for the keyboard map and exits when that fails.
+# Packages built for a newer FreeBSD install all the same, so try it here.
+/usr/local/bin/xkbcomp -version
 echo "--- 2. Configuring Xorg Display Driver (scfb) ---"
 
 

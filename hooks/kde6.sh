@@ -44,9 +44,15 @@ for DELAY in 0 15 30 60; do
 done
 
 pkg install -Uy xorg plasma6-plasma plasma6-kwin-x11 sddm
+# The X server runs xkbcomp for the keyboard map and exits when that fails.
+# Packages built for a newer FreeBSD install all the same, so try it here.
+/usr/local/bin/xkbcomp -version
+# Plasma 6.4, which 15.0 gets from release_0, calls the session plasma.desktop.
+SESSION=plasmax11.desktop
+[ -e "/usr/local/share/xsessions/$SESSION" ] || SESSION=plasma.desktop
 if [ ! -x /usr/local/bin/startplasma-x11 ] ||
-   ! grep -Eq '^Exec=/usr/local/bin/startplasma-x11([[:space:]]|$)' /usr/local/share/xsessions/plasmax11.desktop; then
-    echo "ERROR: Plasma's X11 session (plasmax11.desktop) was not installed." >&2
+   ! grep -Eq '^Exec=/usr/local/bin/startplasma-x11([[:space:]]|$)' "/usr/local/share/xsessions/$SESSION"; then
+    echo "ERROR: Plasma's X11 session (plasmax11.desktop or plasma.desktop) was not installed." >&2
     exit 1
 fi
 echo "--- 2. Configuring Xorg Driver ---"
@@ -69,7 +75,7 @@ SDDM_CONF="/usr/local/etc/sddm.conf"
 cat <<EOF > "$SDDM_CONF"
 [Autologin]
 User=root
-Session=plasmax11.desktop
+Session=$SESSION
 Relogin=false
 [Users]
 MinimumUid=0

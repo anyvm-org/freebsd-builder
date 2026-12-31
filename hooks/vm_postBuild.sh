@@ -84,8 +84,16 @@ esac
 # KDE needs the native X11 Plasma session for the scfb driver. Keep it on
 # quarterly because Plasma 6.8 in latest dropped the X11 session. The KDE
 # install hook checks that quarterly has published the required packages.
+#
+# The 15.0 desktops, KDE too, take release_0, the packages that were built on
+# 15.0. That release is out of support (2026-09-30) and both other branches
+# are built on 15.1 since: their xkbcomp needs a newer libc, and without it
+# the X server exits with "Failed to activate virtual core keyboard".
 # VM_RELEASE arrives via the hook's ssh SendEnv.
 case "$VM_RELEASE" in
+  15.0-xfce|15.0-gnome|15.0-kde6)
+    sed -i '' 's#/quarterly#/release_0#g' /etc/pkg/FreeBSD.conf
+    ;;
   *kde6*)
     echo "kde6: keeping pkg repo on quarterly for the Plasma X11 session"
     ;;

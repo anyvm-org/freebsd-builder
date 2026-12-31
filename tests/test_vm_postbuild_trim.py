@@ -10,8 +10,8 @@ import subprocess
 import tempfile
 import unittest
 
-HOOK = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                    "..", "hooks", "vm_postBuild.sh")
+HOOKS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "hooks")
+HOOK = os.path.join(HOOKS, "vm_postBuild.sh")
 
 # Shell functions, so that the real commands cannot run: chflags, rm and pkg
 # only report their call. Exit codes: PKG is pkg there, BOOTSTRAP can it be
@@ -25,9 +25,10 @@ chflags() { echo "chflags $*"; }
 rm() { echo "rm $*"; }
 sed() {
     case "$*" in
-    "-i  s#/quarterly#/latest#g /etc/pkg/FreeBSD.conf") repo=latest ;;
-    "-i  s#/latest#/quarterly#g /etc/pkg/FreeBSD.conf") repo=quarterly ;;
-    *) echo "sed $*" ;;
+    "-i  s#/$repo#/latest#g /etc/pkg/FreeBSD.conf") repo=latest ;;
+    "-i  s#/$repo#/release_0#g /etc/pkg/FreeBSD.conf") repo=release_0 ;;
+    "-i  s#/$repo#/quarterly#g /etc/pkg/FreeBSD.conf") repo=quarterly ;;
+    *) echo "sed $* does nothing" ;;
     esac
 }
 pkg() {
@@ -113,15 +114,19 @@ class PostBuildTrimTest(unittest.TestCase):
         delete = ("pkg delete -y -f FreeBSD-clibs-dbg FreeBSD-clibs-dbg-lib32"
                   " FreeBSD-set-tests FreeBSD-tests")
         update, quarterly = "pkg update -f (latest)", "pkg update -f (quarterly)"
+        # built on 15.0, unlike the other two
+        release_0 = ["pkg bootstrap -y (release_0)", "pkg update -f (release_0)", delete]
         for release, rootfs, pkg, pkgbase, latest, repo, want in (
                 ("14.0", "ufs", 1, 1, "", "latest", FETCH + ["install", update]),
                 ("15.0", "ufs", 1, 0, "", "latest", FETCH + ["install", update, delete]),
-                ("15.0-xfce", "zfs", 1, 0, "", "latest", FETCH + [update, delete]),
-                ("15.0-kde6", "zfs", 1, 0, "", "quarterly",
-                 ["pkg bootstrap -y (quarterly)", quarterly, delete]),
-                ("15.0-gnome", "zfs", 1, 0, "gnome-lite", "latest", FETCH + [update, delete]),
-                ("15.0-gnome", "zfs", 1, 0, "", "quarterly",
-                 FETCH + [update, quarterly, delete]),
+                ("15.0-zfs", "zfs", 1, 0, "", "latest", FETCH + [update, delete]),
+                ("15.0-xfce", "zfs", 1, 0, "", "release_0", release_0),
+                ("15.0-kde6", "zfs", 1, 0, "", "release_0", release_0),
+                ("15.0-gnome", "zfs", 1, 0, "gnome-lite", "release_0", release_0),
+                ("15.1-xfce", "zfs", 0, 0, "", "latest", [update, delete]),
+                ("15.1-kde6", "zfs", 0, 0, "", "quarterly", [quarterly, delete]),
+                ("15.1-gnome", "zfs", 0, 0, "gnome-lite", "latest", [update, delete]),
+                ("15.1-gnome", "zfs", 0, 0, "", "quarterly", [update, quarterly, delete]),
                 # comes with pkg
                 ("15.1", "ufs", 0, 0, "", "latest", ["install", update, delete])):
             with self.subTest(release=release, latest=latest):
@@ -132,6 +137,78 @@ class PostBuildTrimTest(unittest.TestCase):
                     [line for line in done
                      if not line.startswith(("chflags ", "rm ", "kde6: ", "gnome: "))],
                     want + ["pkg upgrade -y (%s) ignore=yes" % repo])
+
+    def test_release_0_is_the_ports_url_only(self):
+        with open(HOOK) as f:
+            line = next(line for line in f if "sed -i" in line and "/release_0" in line)
+        conf = ('  url: "pkg+https://pkg.FreeBSD.org/${ABI}/%s",\n'
+                '  url: "pkg+https://pkg.FreeBSD.org/${ABI}/kmods_quarterly_${VERSION_MINOR}",\n'
+                '  url: "pkg+https://pkg.FreeBSD.org/${ABI}/base_release_${VERSION_MINOR}",\n')
+        done = subprocess.run(["sed", line.split("'")[3]], input=conf % "quarterly",
+                              stdout=subprocess.PIPE, universal_newlines=True, check=True)
+        self.assertEqual(done.stdout, conf % "release_0")
+
+    def test_desktop_needs_a_working_xkbcomp(self):
+        stubs = """
+uname() { echo amd64; }
+xkbcomp() { echo "$installed, xkbcomp $*"; return "$XKBCOMP"; }
+pkg() {
+    case "$1" in
+    rquery) printf '%s\\n' pkg plasma6-plasma plasma6-kwin-x11 ;;
+    install) installed=installed ;;
+    esac
+}
+"""
+        for name in ("gnome", "xfce", "kde6"):
+            with open(os.path.join(HOOKS, name + ".sh")) as f:
+                hook = f.read()
+            # up to the first command after the check
+            end = hook.index("\n", hook.index("\n/usr/local/bin/xkbcomp ") + 1)
+            script = stubs + hook[:end].replace("/usr/local/bin/xkbcomp", "xkbcomp")
+            for status in 0, 1:
+                with self.subTest(desktop=name, xkbcomp=status):
+                    done = subprocess.run(
+                        ["sh"], input=script + "\necho configure\n",
+                        env=dict(os.environ, XKBCOMP=str(status)), stdout=subprocess.PIPE,
+                        universal_newlines=True)
+                    self.assertEqual(done.returncode, status)
+                    self.assertIn("installed, xkbcomp -version", done.stdout)
+                    self.assertEqual("configure" in done.stdout, status == 0)
+
+    def test_kde_x11_session(self):
+        with open(os.path.join(HOOKS, "kde6.sh")) as f:
+            hook = f.read()
+        block = hook[hook.index("\nSESSION="):hook.index('\necho "--- 2.')]
+        conf = hook[hook.index("\nSDDM_CONF="):]
+        block += conf[:conf.index("\nEOF\n")] + "\nEOF\n"
+        x11, wayland = "startplasma-x11", "startplasma-wayland"
+        for sessions, want in (
+                ({"plasmax11.desktop": x11}, "Session=plasmax11.desktop\n"),
+                # 6.4
+                ({"plasma.desktop": x11}, "Session=plasma.desktop\n"),
+                ({"plasmax11.desktop": x11, "plasma.desktop": wayland},
+                 "Session=plasmax11.desktop\n"),
+                ({"plasma.desktop": wayland}, None),
+                ({}, None)):
+            with self.subTest(sessions=sessions), tempfile.TemporaryDirectory() as tmp:
+                os.makedirs(tmp + "/bin")
+                os.makedirs(tmp + "/share/xsessions")
+                os.makedirs(tmp + "/etc")
+                os.close(os.open(tmp + "/bin/" + x11, os.O_CREAT, 0o755))
+                for name, program in sessions.items():
+                    with open(tmp + "/share/xsessions/" + name, "w") as f:
+                        f.write("[Desktop Entry]\nExec=%s/bin/%s\n" % (tmp, program))
+                done = subprocess.run(
+                    ["sh"], input=block.replace("/usr/local/", tmp + "/"),
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
+                self.assertEqual(done.returncode, 0 if want else 1, done.stderr)
+                if want:
+                    with open(tmp + "/etc/sddm.conf") as f:
+                        self.assertIn("[Autologin]\nUser=root\n" + want, f.read())
+                else:
+                    self.assertIn("(plasmax11.desktop or plasma.desktop) was not installed",
+                                  done.stderr)
+                    self.assertEqual(os.listdir(tmp + "/etc"), [])
 
 
 if __name__ == "__main__":
