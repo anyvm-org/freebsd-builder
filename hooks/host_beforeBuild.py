@@ -20,8 +20,8 @@
 # Rules, mirroring _fbsd_url_ok in host_installOpts.py:
 #   * only a URL on one of the two known hosts is touched; anything else
 #     (a conf already on archive, a non-FreeBSD mirror) is left alone;
-#   * only a DECISIVE 404 on the conf's URL triggers the swap, and only if
-#     the swapped URL probes 2xx;
+#   * the swap needs a failed probe of the conf's URL (404, or no answer in
+#     3 attempts) and a 2xx of the swapped URL;
 #   * when neither host serves the file, it comes from a mirror of the
 #     archive (see _FBSD_MIRROR), and only with the SHA256 that
 #     www.freebsd.org publishes for it. Without that the original URL is
@@ -132,8 +132,8 @@ for _var, _suffix in (("VM_ISO_LINK", "iso"), ("VM_VHD_LINK", "qcow2.xz")):
     if _state == "ok":
         log("freebsd beforeBuild: %s is live on its configured mirror" % _var)
         continue
-    if _state == "missing" and _fbsd_probe(_alt) == "ok":
-        log("freebsd beforeBuild: %s moved mirrors; using %s" % (_var, _alt))
+    if _fbsd_probe(_alt) == "ok":
+        log("freebsd beforeBuild: %s: %s; using %s" % (_url, _state, _alt))
         os.environ[_var] = _alt
     elif not _fbsd_from_mirror(_path, wf("%s.%s" % (env("VM_OS_NAME"),
                                                     _suffix))):

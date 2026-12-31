@@ -66,16 +66,14 @@ _FBSD_DIST_DIR = env("VM_FBSD_DIST_DIR") or ("%s-RELEASE" % _FBSD_REL)
 # whichever side of that race we land (this turned a green powerpc64 build red
 # mid-2026 when 13.2-14.2 dropped off download). So for each dist file probe
 # the live download mirror first and fall back to the archive mirror on
-# 404 / unreachable.
+# 404 / unreachable. The last one is the mirror of the archive that
+# host_beforeBuild.py takes the ISO from when the archive is down; it is not
+# run by the FreeBSD project, see _fbsd_file_ok().
 _FBSD_MIRROR_BASES = (
     "https://download.freebsd.org/releases/%s/%s" % (_FBSD_ARCH_PATH, _FBSD_DIST_DIR),
     "https://archive.freebsd.org/old-releases/%s/%s" % (_FBSD_ARCH_PATH, _FBSD_DIST_DIR),
+    "https://ftpmirror.your.org/pub/FreeBSD-Archive/old-releases/%s/%s" % (_FBSD_ARCH_PATH, _FBSD_DIST_DIR),
 )
-# When neither host serves a file: the mirror of the archive that
-# host_beforeBuild.py takes the ISO from. It is not run by the FreeBSD project,
-# so its files are checked against the ISO, see _fbsd_mirror_file_ok().
-_FBSD_MIRROR_BASE = ("https://ftpmirror.your.org/pub/FreeBSD-Archive/old-releases/"
-                     "%s/%s" % (_FBSD_ARCH_PATH, _FBSD_DIST_DIR))
 
 def _fbsd_url_ok(url):
     """True if url exists (HTTP 2xx via a 1-byte ranged GET). A definitive 404
@@ -99,16 +97,21 @@ def _fbsd_url_ok(url):
         time.sleep(3)
     return False
 
-def _fbsd_mirror_file_ok(path, name):
-    """True if `path`, downloaded as `name`, belongs to the release on the ISO:
-    the MANIFEST has to be the one the ISO holds, byte for byte, and a set has
-    to have the SHA256 which that MANIFEST names."""
+def _fbsd_file_ok(name):
+    """True if `name` belongs to the release on the ISO, wherever it came from:
+    the MANIFEST has to name both sets and to be the one the ISO holds, byte
+    for byte, and a set has to have the SHA256 which that MANIFEST names."""
     import hashlib, mmap
-    with open(path, "rb") as f:
+    if not os.path.exists(name):
+        return False
+    with open(name, "rb") as f:
         if name == "MANIFEST":
+            text = f.read()
+            if b"kernel.txz\t" not in text or b"base.txz\t" not in text:
+                return False
             with open(wf("%s.iso" % env("VM_OS_NAME")), "rb") as iso:
                 with mmap.mmap(iso.fileno(), 0, access=mmap.ACCESS_READ) as m:
-                    return m.find(f.read()) >= 0
+                    return m.find(text) >= 0
         sha = hashlib.sha256()
         for buf in iter(lambda: f.read(1 << 20), b""):
             sha.update(buf)
@@ -116,7 +119,7 @@ def _fbsd_mirror_file_ok(path, name):
         return [name, sha.hexdigest()] in [l.split("\t")[:2] for l in f]
 
 for _fn in ("MANIFEST", "kernel.txz", "base.txz"):
-    if os.path.exists(_fn) and os.path.getsize(_fn) > 0:
+    if _fbsd_file_ok(_fn):
         log("freebsd installOpts: %s already cached (%d bytes)"
             % (_fn, os.path.getsize(_fn)))
         continue
@@ -126,21 +129,15 @@ for _fn in ("MANIFEST", "kernel.txz", "base.txz"):
         if _fbsd_url_ok(_cand):
             _url = _cand
             break
-    if _url is None and _fbsd_url_ok("%s/%s" % (_FBSD_MIRROR_BASE, _fn)):
-        log("freebsd installOpts: pre-downloading %s/%s" % (_FBSD_MIRROR_BASE, _fn))
-        download("%s/%s" % (_FBSD_MIRROR_BASE, _fn), _fn + ".part")
-        if not _fbsd_mirror_file_ok(_fn + ".part", _fn):
-            log("FATAL: %s/%s does not match the MANIFEST on the ISO"
-                % (_FBSD_MIRROR_BASE, _fn))
-            sys.exit(1)
-        os.replace(_fn + ".part", _fn)
-        continue
     if _url is None:
         # No host answered the probe; attempt the download URL anyway so
         # download() surfaces the real error rather than us masking it.
         _url = "%s/%s" % (_FBSD_MIRROR_BASES[0], _fn)
     log("freebsd installOpts: pre-downloading %s" % _url)
     download(_url, _fn)
+    if not _fbsd_file_ok(_fn):
+        log("FATAL: %s does not match the MANIFEST on the ISO" % _url)
+        sys.exit(1)
 log("freebsd installOpts: distfiles cached: %s"
     % ", ".join("%s=%d" % (f, os.path.getsize(f))
                 for f in ("MANIFEST", "kernel.txz", "base.txz")

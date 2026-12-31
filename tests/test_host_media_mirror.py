@@ -141,6 +141,12 @@ class MediaTest(HookTest):
         self.hook(DOWNLOAD + self.PATH)
         self.assertEqual(self.files(), ["build", "freebsd.qcow2.xz"])
 
+    def test_configured_host_down_and_the_other_one_has_it(self):
+        self.publish(self.PATH, b"image", "13.5", "amd64-vm")
+        self.serve(DOWNLOAD + self.PATH)
+        self.assertEqual(self.hook(ARCHIVE + self.PATH), DOWNLOAD + self.PATH)
+        self.assertEqual(self.downloads, [])
+
     def test_wrong_file_on_the_mirror_ends_the_build(self):
         self.publish(self.PATH, b"image", "13.5", "amd64-vm")
         self.web[MIRROR + self.PATH] = b"another image"
@@ -223,17 +229,39 @@ class DistSetsTest(HookTest):
         with open("base.txz", "rb") as f:
             self.assertEqual(f.read(), b"base set")
 
-    def test_wrong_file_on_the_mirror_ends_the_build(self):
-        for name in ("MANIFEST", "kernel.txz", "base.txz"):
-            with self.subTest(name=name):
+    def test_wrong_file_ends_the_build(self):
+        other = self.manifest.replace(b"\t1\t", b"\t2\t")
+        for base in (DOWNLOAD, ARCHIVE, MIRROR):
+            for name, body in (("MANIFEST", other), ("MANIFEST", b""),
+                               ("kernel.txz", b"base set"),
+                               ("base.txz", b"other")):
+                with self.subTest(base=base, name=name, body=body):
+                    self.setUp()
+                    self.publish(base)
+                    self.web[base + self.DIR + name] = body
+                    with self.assertRaises(SystemExit) as caught:
+                        self.hook()
+                    self.assertEqual(caught.exception.code, 1)
+                    self.assertEqual(self.downloads[-1], base + self.DIR + name)
+                    self.assertIn("FATAL", self.logged[-1])
+
+    def test_files_of_an_earlier_run(self):
+        line = self.manifest.splitlines(True)
+        other = self.manifest.replace(b"\t1\t", b"\t2\t")
+        for name, body in (("MANIFEST", other),
+                           ("MANIFEST", b""), ("MANIFEST", line[0]),
+                           ("MANIFEST", line[1]),
+                           ("kernel.txz", b"of another release"),
+                           ("base.txz", b"of another release")):
+            with self.subTest(name=name, body=body):
                 self.setUp()
-                self.publish(MIRROR)
-                self.web[MIRROR + self.DIR + name] += b"!"
-                with self.assertRaises(SystemExit) as caught:
-                    self.hook()
-                self.assertEqual(caught.exception.code, 1)
-                self.assertNotIn(name, self.files())
-                self.assertIn("FATAL", self.logged[-1])
+                self.publish(ARCHIVE)
+                self.hook()
+                with open(name, "wb") as f:
+                    f.write(body)
+                self.downloads.clear()
+                self.hook()
+                self.assertEqual(self.downloads, [ARCHIVE + self.DIR + name])
 
     def test_no_host_has_it(self):
         with self.assertRaises(SystemExit):
