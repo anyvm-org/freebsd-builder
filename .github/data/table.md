@@ -96,6 +96,8 @@ The 15.x images whose base system consists of packages leave out its debug
 symbols (`FreeBSD-*-dbg`) and its test suite (`FreeBSD-tests`). `pkg install
 FreeBSD-runtime-dbg`, for example, brings one of them back. On riscv64, first
 enable the `FreeBSD-base` repository in `/usr/local/etc/pkg/repos/FreeBSD.conf`.
+The 13.x and 14.x images leave out the same files; there they come from
+the `*-dbg.txz` and `tests.txz` sets of the release.
 
 Upstream media (see https://www.freebsd.org/where/):
 current releases from https://download.freebsd.org/releases/VM-IMAGES/
