@@ -19,3 +19,6 @@ the `*-dbg.txz` and `tests.txz` sets of the release.
 Upstream media (see https://www.freebsd.org/where/):
 current releases from https://download.freebsd.org/releases/VM-IMAGES/
 and EOL releases from https://archive.freebsd.org/old-releases/VM-IMAGES/.
+While these hosts cannot be reached, the file comes from the archive mirror
+https://ftpmirror.your.org/pub/FreeBSD-Archive/old-releases/ instead, and is
+used only if its SHA256 is the one published by FreeBSD.
