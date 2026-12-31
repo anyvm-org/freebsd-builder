@@ -77,6 +77,31 @@ case "$(uname -r)" in
   ;;
 esac
 
+# Switch the ports repo from quarterly to latest so the freshly-installed
+# desktop packages match the upgraded base ABI (fixes the gnome-shell glib
+# 2.84-vs-2.86 mismatch noted below).
+#
+# KDE needs the native X11 Plasma session for the scfb driver. Keep it on
+# quarterly because Plasma 6.8 in latest dropped the X11 session. The KDE
+# install hook checks that quarterly has published the required packages.
+# VM_RELEASE arrives via the hook's ssh SendEnv.
+case "$VM_RELEASE" in
+  *kde6*)
+    echo "kde6: keeping pkg repo on quarterly for the Plasma X11 session"
+    ;;
+  *)
+    sed -i '' 's#/quarterly#/latest#g' /etc/pkg/FreeBSD.conf
+    ;;
+esac
+
+# The steps below need pkg, and some images come without it. In 15.0, whose
+# base system is packages, all of them but the upgrade were skipped. Its package
+# is built on the newest release of the branch: on an older one (15.0, 14.0 to
+# 14.3) pkg asks whether to go on, unless IGNORE_OSVERSION is set, and takes the
+# rest of this script as the answer.
+export IGNORE_OSVERSION=yes
+pkg -N >/dev/null 2>&1 || pkg bootstrap -y </dev/null
+
 # UFS root with a pkg-managed base (pkgbase, 15.x): the `pkg upgrade -y`
 # at the end of this hook rewrites the whole base when a patch level is
 # out, and on UFS the replaced files' freed blocks stay allocated in the
@@ -206,23 +231,6 @@ EOF
 chmod +x /etc/rc.local
 
 
-
-# Switch the ports repo from quarterly to latest so the freshly-installed
-# desktop packages match the upgraded base ABI (fixes the gnome-shell glib
-# 2.84-vs-2.86 mismatch noted below).
-#
-# KDE needs the native X11 Plasma session for the scfb driver. Keep it on
-# quarterly because Plasma 6.8 in latest dropped the X11 session. The KDE
-# install hook checks that quarterly has published the required packages.
-# VM_RELEASE arrives via the hook's ssh SendEnv.
-case "$VM_RELEASE" in
-  *kde6*)
-    echo "kde6: keeping pkg repo on quarterly for the Plasma X11 session"
-    ;;
-  *)
-    sed -i '' 's#/quarterly#/latest#g' /etc/pkg/FreeBSD.conf
-    ;;
-esac
 
 rm -rf /var/db/pkg/repos/*
 pkg update -f
