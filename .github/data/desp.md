@@ -9,6 +9,11 @@ in the conf, and exports the disk as a compressed qcow2 image.
 Architectures with no official VM image (powerpc64 and ppc64le) are instead
 installed unattended from the official FreeBSD release installer ISOs.
 
+The 15.x images whose base system consists of packages leave out its debug
+symbols (`FreeBSD-*-dbg`) and its test suite (`FreeBSD-tests`). `pkg install
+FreeBSD-runtime-dbg`, for example, brings one of them back. On riscv64, first
+enable the `FreeBSD-base` repository in `/usr/local/etc/pkg/repos/FreeBSD.conf`.
+
 Upstream media (see https://www.freebsd.org/where/):
 current releases from https://download.freebsd.org/releases/VM-IMAGES/
 and EOL releases from https://archive.freebsd.org/old-releases/VM-IMAGES/.

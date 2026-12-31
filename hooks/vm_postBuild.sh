@@ -227,6 +227,18 @@ case "$VM_RELEASE" in
     fi
     ;;
 esac
+# pkgbase images (15.x): drop the debug symbols of the base system and its
+# test suite. They are half of the installed files and of the download (15.2:
+# 1.5 of 3.0 GiB) and building or testing software needs neither; `pkg
+# install FreeBSD-runtime-dbg` (or any other) brings them back. Done before
+# the upgrade, which would fetch their updates. -f because FreeBSD-set-tests
+# is marked vital, which a plain `pkg delete` refuses. The lib32 packages
+# stay, cc -m32 needs them.
+_unused=$(pkg query %n </dev/null | grep -E '^FreeBSD-(.*-dbg(-lib32)?|tests|set-tests)$')
+if [ -n "$_unused" ]; then
+  pkg delete -y -f $_unused
+fi
+
 # After selecting a ports repo, bring all already-installed packages up to
 # that branch so their ABI matches anything we install
 # afterwards. Otherwise a stale base library (e.g. glib 2.84) can collide with
