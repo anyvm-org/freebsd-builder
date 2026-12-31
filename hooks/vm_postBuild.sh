@@ -60,6 +60,23 @@ EOF
 sysrc zfs_enable="YES"
 fi
 
+# 13.x and 14.x: drop the debug symbols of the base system and its test suite,
+# as is done for the pkgbase images further below. They are about half of the
+# installed files (14.5: 1.4 of 2.9 GiB) and building or testing software needs
+# neither. Here they are plain files, not packages; the *-dbg.txz and tests.txz
+# sets of the release hold them. The powerpc64 images are installed without
+# these sets and only have the empty directories.
+_trim=
+case "$(uname -r)" in
+13.*|14.*)
+  if [ -n "$(find /usr/lib/debug /usr/tests -type f 2>/dev/null | head -1)" ]; then
+    chflags -R 0 /usr/lib/debug /usr/tests
+    rm -rf /usr/lib/debug/* /usr/tests/*
+    _trim=1
+  fi
+  ;;
+esac
+
 # UFS root with a pkg-managed base (pkgbase, 15.x): the `pkg upgrade -y`
 # at the end of this hook rewrites the whole base when a patch level is
 # out, and on UFS the replaced files' freed blocks stay allocated in the
@@ -69,12 +86,13 @@ fi
 # this one-shot rc.d script does it at the post-build reboot, while the
 # kernel still has / mounted read-only, before rc.d/root remounts it
 # read-write. vm_finalize.sh removes the script again, so the published
-# image never runs it. A base that is not pkg-managed (14.x and older,
-# powerpc64) does not churn like this and keeps its build unchanged.
+# image never runs it. The files removed from 13.x and 14.x above need the
+# same. Any other base that is not pkg-managed (12.x and older, powerpc64)
+# does not churn like this and keeps its build unchanged.
 # `pkg -N` first: on a system without pkg, plain `pkg` would start the
 # bootstrap prompt and read this script's own stdin.
-if [ "${_rootfs}" = "ufs" ] && pkg -N >/dev/null 2>&1 \
-    && pkg which -q /bin/sh >/dev/null 2>&1 </dev/null; then
+if [ "${_rootfs}" = "ufs" ] && { [ -n "$_trim" ] || { pkg -N >/dev/null 2>&1 \
+    && pkg which -q /bin/sh >/dev/null 2>&1 </dev/null; }; }; then
 cat <<'EOF' >/etc/rc.d/anyvm_ufstrim
 #!/bin/sh
 #
