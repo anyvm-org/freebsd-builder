@@ -41,6 +41,10 @@ hw.hpet.enable=0
 # supplies (boot 130s -> 18s with this hint). anyvm always runs this image
 # under QEMU with virtio devices, never under real Hyper-V, so no loss.
 hint.vmbus.0.disabled="1"
+
+# No PS/2 mouse: probing for one takes 1s of every boot, and the pointer that
+# anyvm gives the guest is a USB tablet.
+hint.psm.0.disabled="1"
 EOF
 
 # The loader.conf above REPLACES upstream's, which on a ZFS image is what
